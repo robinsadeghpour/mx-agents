@@ -26,14 +26,19 @@ With WAL, hook connections use `synchronous=NORMAL` so bursts of short-lived cla
 From this checkout, with Git and Python 3 available, run
 
 ```sh
-python3 tests/test-concurrency.py "$(command -v mx)" --workers 24
+python3 tests/test-concurrency.py "$(command -v mx)"
 ```
 
 Or [build from source](guide.md#build-from-source) and pass `build/mx` as the executable.
 
-Run it again with `--warm` to send `SessionStart` from both worktrees before the burst, as a configured client normally would. On slow storage, initializing a fresh database during the burst can exceed the busy timeout and drop claims.
+The [test](../tests/test-concurrency.py) starts eight mx processes at once with synthetic Claude Code and Codex events. It runs twice, each time with a fresh board and two linked worktrees in a disposable repository.
 
-The [test](../tests/test-concurrency.py) creates a disposable repository, two linked worktrees and a fresh board. It releases a group of workers together. Each starts a real mx process with a synthetic Claude Code or Codex event for the same file. It checks every session’s persisted claim, requires warnings for at least all but the first edit, checks an unrelated path stays quiet and verifies cleanup after session end.
+- **Separate files.** Each session names a different file. The test checks that all eight claims reached SQLite and no session got a warning.
+- **Shared file.** All eight name `src/login.ts`. The test checks that all eight claims reached SQLite and at least seven sessions got a warning. All eight can get one if the first two claims land before either session checks for peers.
+
+Both runs also check that a subsequent edit to an unrelated file stays quiet and session end clears the board. The test fails if any claim is missing, even if the hook returned success.
+
+Use `--workers 24` for a larger burst. Add `--warm` to send `SessionStart` from both worktrees before timing edits, as a configured client normally would. On slow storage, initializing a fresh database during the burst can exceed the busy timeout and drop claims.
 
 Timing includes process launch, SQLite work and reading the response. The result depends on storage, scheduling and SQLite version. It tests hook delivery under load. It cannot say whether an agent heeded the warning, avoided rework or saved CI time.
 

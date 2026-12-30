@@ -12,9 +12,11 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-Claude Code is adding passkeys in `src/login.ts`. Codex needs the same file to fix a redirect in another Git worktree. With hooks enabled, **mx can warn Codex before the edit**. If nobody else has claimed that file, mx stays quiet.
+I built **mx** because I run Claude Code and Codex in separate Git worktrees and wanted to know when they were about to edit the same file.
 
-mx runs locally on **macOS and Linux**. No server, MCP setup, model calls or file locks.
+Say Claude Code is adding passkeys in `src/login.ts`. Codex needs the same file to fix a redirect. With hooks enabled, **mx can warn Codex before the edit**. Both agents can keep working.
+
+mx is a free, open-source CLI for **macOS and Linux**. It runs locally and needs no server or model calls.
 
 ## Install
 
@@ -45,15 +47,21 @@ The hooks track Claude Code’s edit tools and Codex’s `apply_patch`. For shel
 
 ## Try it
 
-Simulate two agents in one terminal inside any Git checkout. No hooks needed. Claiming a path doesn’t create or edit the file.
+In a Git checkout, simulate two sessions in one terminal. You don’t need hooks, and claiming a path leaves the file untouched.
 
 ```sh
 mx claim --id passkeys src/login.ts
+mx conflicts
+```
+
+If you’re the only one working here, you’ll see `No file is being changed twice.` Have the second session claim the same file.
+
+```sh
 mx claim --id redirect src/login.ts
 mx conflicts
 ```
 
-You’ll see both session IDs in the output of `mx conflicts`.
+Now `mx conflicts` shows who’s working on it.
 
 ```text
 src/login.ts: passkeys, redirect
@@ -65,6 +73,17 @@ Release both claims when you’re done.
 mx done --id passkeys
 mx done --id redirect
 ```
+
+### When does mx warn?
+
+I [tested mx 0.1.1](tests/test-concurrency.py) on macOS with eight simulated sessions starting edits at once across two Git worktrees.
+
+| What the sessions planned to edit | Claims recorded | Warnings |
+| --- | ---: | ---: |
+| Eight different files | 8 | 0 |
+| One shared file | 8 | 7 |
+
+Why seven? The first session had the file to itself when it checked. If two sessions claim the file before either checks, all eight can get a warning. [Run the test yourself](docs/engineering.md#reproduce-the-race).
 
 ## During a session
 

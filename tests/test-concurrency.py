@@ -12,7 +12,7 @@ from threading import Barrier
 from time import perf_counter
 
 
-def exercise(mx, root, workers, warm):
+def exercise(mx, root, workers, warm, shared):
     env = dict(PATH=os.environ["PATH"], HOME=str(root), CFFIXED_USER_HOME=str(root),
                MX_COORD_HOME=str(root / "state"), GIT_CONFIG_NOSYSTEM="1",
                GIT_CONFIG_GLOBAL=os.devnull)
@@ -27,7 +27,7 @@ def exercise(mx, root, workers, warm):
         "commit", "-qm", "Start", "--allow-empty")
     run(base, "git", "worktree", "add", "-q", "--detach", linked)
     ready = Barrier(workers, timeout=30)
-    path = "src/login.ts"
+    paths = ["src/login.ts" if shared else f"src/file-{i}.ts" for i in range(workers)]
 
     def hook(i, file=None, race=False):
         cwd, tool = (base, "claude") if i % 2 == 0 else (linked, "codex")
@@ -65,15 +65,22 @@ def exercise(mx, root, workers, warm):
             if len(members()) != 2:
                 raise AssertionError("SessionStart failed")
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            results = list(pool.map(lambda i: hook(i, path, True), range(workers)))
+            results = list(pool.map(lambda i: hook(i, paths[i], True), range(workers)))
         warnings = sum(warned for warned, _ in results)
         times = sorted(ms for _, ms in results)
-        captured = {m["id"] for m in members() if path in m["paths"]}
-        print(f"{workers} hooks, {len(captured)} claims, {warnings} warnings, "
+        captured = {m["id"]: m["paths"] for m in members()}
+        expected = {f"test-{i}": [path] for i, path in enumerate(paths)}
+        recorded = sum(captured.get(session) == files for session, files in expected.items())
+        case = "Shared file" if shared else "Separate files"
+        print(f"{case}: {workers} hooks, {recorded} claims, {warnings} warnings, "
               f"median {median(times):.1f} ms, p95 {times[ceil(.95 * workers)-1]:.1f} ms")
-        # A dropped event also exits zero. Check persisted claims and actual hook output.
-        if captured != {f"test-{i}" for i in range(workers)} or warnings < workers - 1:
-            raise AssertionError("Missing claims or warnings under contention")
+        # A dropped event also exits zero. Silence only counts if the claim reached SQLite.
+        if captured != expected:
+            raise AssertionError(f"{case}: missing or incorrect claims")
+        if shared and warnings < workers - 1:
+            raise AssertionError("Missing warnings under contention")
+        if not shared and warnings:
+            raise AssertionError("Separate files triggered a warning")
         if hook(workers, "src/other.ts")[0]:
             raise AssertionError("Unrelated edit warned")
         for i in range(workers + 1):
@@ -93,5 +100,6 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=8, choices=range(2, 200), metavar="2..199")
     parser.add_argument("--warm", action="store_true", help="send SessionStart from both worktrees before timing edits")
     args = parser.parse_args()
-    with TemporaryDirectory() as folder:
-        exercise(args.mx.resolve(), Path(folder).resolve(), args.workers, args.warm)
+    for shared_file in (False, True):
+        with TemporaryDirectory() as folder:
+            exercise(args.mx.resolve(), Path(folder).resolve(), args.workers, args.warm, shared_file)
