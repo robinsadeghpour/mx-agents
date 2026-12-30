@@ -2,7 +2,7 @@
   <img src="docs/mx.svg" width="900" alt="mx · Local coordination for coding agents">
 </p>
 
-<h1 align="center">Who’s editing what?</h1>
+<h1 align="center">Let coding agents coordinate</h1>
 
 <p align="center">
   <a href="#install">Install</a> ·
@@ -12,9 +12,9 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-I built **mx** because I run Claude Code and Codex in separate Git worktrees and wanted to know when they were about to edit the same file.
+I built **mx** so Claude Code and Codex can tell when they’re about to change the same file, even in separate Git worktrees.
 
-Say Claude Code is adding passkeys in `src/login.ts`. Codex needs the same file to fix a redirect. With hooks enabled, **mx can warn Codex before the edit**. Both agents can keep working.
+Say Claude Code is adding passkeys in `src/login.ts`. Codex is fixing a redirect in that file. With hooks enabled, **mx can warn Codex before it edits**. Codex can then ask whether the new passkey flow needs the same fix.
 
 mx is a free, open-source CLI for **macOS and Linux**. It runs locally and needs no server or model calls.
 
@@ -43,28 +43,34 @@ In Codex, review and trust the new commands in [`/hooks`](https://developers.ope
 
 The hooks track Claude Code’s edit tools and Codex’s `apply_patch`. For shell writes or other agents, use `mx claim`. Claims expire after two quiet hours.
 
+A warning gives the editing agent the path and the other session’s ID. The agent can run `mx context --relevant` to see any shared plans. **Neither agent has to wait for the other.**
+
 [Multiple accounts and hook removal](docs/guide.md#hooks) · [What the hooks see](docs/guide.md#privacy)
 
 ## Try it
 
-In a Git checkout, simulate two sessions in one terminal. You don’t need hooks, and claiming a path leaves the file untouched.
+Simulate two agents in one terminal inside a Git checkout. You don’t need hooks, and the commands leave your files untouched.
+
+The first agent shares its plan. The second claims the same file.
 
 ```sh
-mx claim --id passkeys src/login.ts
-mx conflicts
+mx claim --id passkeys --summary "Add passkey login" src/login.ts
+mx claim --id redirect --summary "Fix the redirect after login" src/login.ts
 ```
 
-If you’re the only one working here, you’ll see `No file is being changed twice.` Have the second session claim the same file.
-
-```sh
-mx claim --id redirect src/login.ts
-mx conflicts
-```
-
-Now `mx conflicts` shows who’s working on it.
+The second agent sees the first agent’s plan in the command output.
 
 ```text
-src/login.ts: passkeys, redirect
+Claimed src/login.ts. Also being changed by:
+passkeys agent, working, just now: "Add passkey login" [src/login.ts]
+Nothing is locked. Settle it with: mx ask <id> <message>
+```
+
+Now the second agent can ask a question. The first gets the message when it checks its inbox.
+
+```sh
+mx ask --id redirect passkeys "Does the passkey flow use the same redirect?"
+mx inbox --id passkeys
 ```
 
 Release both claims when you’re done.
@@ -85,13 +91,14 @@ I [tested mx 0.1.1](tests/test-concurrency.py) on macOS with eight simulated ses
 
 Why seven? The first session had the file to itself when it checked. If two sessions claim the file before either checks, all eight can get a warning. [Run the test yourself](docs/engineering.md#reproduce-the-race).
 
-## During a session
+## Commands agents can use
 
 mx can use the session ID from Claude Code or Codex. In a plain shell, set `MX_AGENT_ID` or use `--id` for commands that need to know who you are.
 
-| You want to know | Run |
+| What the agent needs to know | Run |
 | --- | --- |
 | Who’s working here? | `mx who` |
+| Which files have multiple claims? | `mx conflicts` |
 | Is anyone touching this file? | `mx who --file src/login.ts` |
 | What overlaps with my work? | `mx context --relevant` |
 | Did anyone leave me a note? | `mx inbox` |
