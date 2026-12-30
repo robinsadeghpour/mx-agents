@@ -45,6 +45,7 @@ enum HookSetup {
         guard (try JSONSerialization.jsonObject(with: original)) is [String: Any],
               let text = String(data: original, encoding: .utf8) else { throw Problem("Expected a JSON object in \(file.path).") }
         var config = try OJSON.parse(text)
+        try checkKeys(config)
         let before = config
         try merge(&config, tool: tool, executable: executable, install: install)
         guard config != before else { return false }
@@ -62,6 +63,23 @@ enum HookSetup {
         }
         guard rename(tmp.path, target.path) == 0 else { throw Problem("Could not update \(file.path).") }
         return true
+    }
+
+    // A client may read the last duplicate key while the ordered editor updates the first.
+    // Refuse the ambiguous file before changing any account settings.
+    private static func checkKeys(_ value: OJSON) throws {
+        switch value {
+        case .scalar: break
+        case .array(let items): try items.forEach(checkKeys)
+        case .object(let pairs):
+            var keys = Set<String>()
+            for (key, child) in pairs {
+                guard keys.insert(key).inserted else {
+                    throw Problem("The settings contain duplicate JSON keys. Resolve them before setup. Nothing was changed.")
+                }
+                try checkKeys(child)
+            }
+        }
     }
 
     private static func merge(_ config: inout OJSON, tool: String, executable: String, install: Bool) throws {

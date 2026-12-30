@@ -78,6 +78,20 @@ final class Database {
         try run("PRAGMA secure_delete = ON")
     }
 
+    /// Hook claims are short-lived. In WAL mode SQLite can batch disk syncs for these
+    /// writes without weakening durability on the separate CLI connections used for notes.
+    /// Keep the default if another process owns the lock needed to switch journal modes.
+    func prepareForHooks() throws {
+#if !MX_SQLITE_WAL_BACKPORT
+        // Avoid enabling WAL on SQLite versions affected by the WAL-reset race.
+        // https://sqlite.org/wal.html#the_wal_reset_bug
+        guard sqlite3_libversion_number() >= 3_051_003 else { return }
+#endif
+        if (try? query("PRAGMA journal_mode = WAL") { $0.text(0) }.first) == "wal" {
+            try run("PRAGMA synchronous = NORMAL")
+        }
+    }
+
     deinit { sqlite3_close_v2(handle) }
 
     @discardableResult

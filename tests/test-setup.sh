@@ -42,6 +42,13 @@ for tool, file in [("claude", P(os.environ["CLAUDE_CONFIG_DIR"])/"settings.json"
         file.write_text(bad)
         run("install-hooks",tool,ok=False)
         assert file.read_text()==bad
+    for ambiguous in ['{"hooks":{},"hooks":{"SessionStart":[]}}',
+                      '{"hooks":{"PreToolUse":[],"PreToolUse":[]}}',
+                      r'{"hooks":{},"\u0068ooks":{}}']:
+        file.write_text(ambiguous)
+        for action in ["install-hooks","uninstall-hooks"]:
+            run(action,tool,ok=False)
+            assert file.read_text()==ambiguous
     file.unlink()
     run("install-hooks",tool)
     assert file.stat().st_mode & 0o077 == 0

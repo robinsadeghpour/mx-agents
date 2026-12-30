@@ -9,6 +9,12 @@ enum CoordinationHook {
     /// How long one read or write waits for other sessions. The edit waits with it, so not for long.
     private static let busyMillis: Int32 = 300
 
+    private static func hookBoard() throws -> Board {
+        let board = try Board(busyMillis: busyMillis)
+        try board.database.prepareForHooks()
+        return board
+    }
+
     static func run(tool: String) -> Int32 {
         signal(SIGPIPE, SIG_IGN)
         guard let agent = HookAgent(rawValue: tool), isatty(STDIN_FILENO) == 0,
@@ -26,14 +32,14 @@ enum CoordinationHook {
         switch change {
         case .left:
             // The session may have edited in several repositories, and its folder may be gone.
-            try Board(busyMillis: busyMillis).leaveEverywhere(id: payload.sessionId)
+            try hookBoard().leaveEverywhere(id: payload.sessionId)
         case .phase(.idle):
-            let board = try Board(busyMillis: busyMillis)
+            let board = try hookBoard()
             try board.idleEverywhere(id: payload.sessionId)
             if let home = paths.home { try touch(board, home, payload, .idle, []) }
         case .phase(.working):
             guard let home = paths.home else { return nil }
-            try touch(Board(busyMillis: busyMillis), home, payload, .working, [])
+            try touch(hookBoard(), home, payload, .working, [])
         case .edited(let files):
             _ = try claim(files, paths, payload)
         case .willEdit(let files):
@@ -49,7 +55,7 @@ enum CoordinationHook {
     private static func claim(_ files: [String], _ paths: HookPaths, _ payload: HookPayload) throws -> (Board, [HookPaths.Group])? {
         let groups = paths.groups(files)
         guard paths.home != nil || !groups.isEmpty else { return nil }
-        let board = try Board(busyMillis: busyMillis)
+        let board = try hookBoard()
         if let home = paths.home, !groups.contains(where: { $0.workspace.key == home.key }) {
             try touch(board, home, payload, .working, [])
         }

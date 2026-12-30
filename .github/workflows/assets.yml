@@ -1,0 +1,32 @@
+name: Test published binaries
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install SQLite CLI on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y sqlite3
+      - name: Install pinned asset and test it
+        run: |
+          export MX_INSTALL_DIR="$RUNNER_TEMP/package"
+          bash docs/install.sh
+          bash docs/install.sh
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            codesign --verify --strict --check-notarization "$MX_INSTALL_DIR/mx"
+          fi
+          for suite in tests/test-*.sh; do bash "$suite" "$MX_INSTALL_DIR/mx"; done
+          python3 tests/test-concurrency.py "$MX_INSTALL_DIR/mx"

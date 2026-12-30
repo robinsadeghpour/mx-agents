@@ -30,3 +30,4 @@ jobs:
         run: |
           PREFIX="$RUNNER_TEMP/package" ./build.sh install
           "$RUNNER_TEMP/package/bin/mx" --version
+          python3 tests/test-concurrency.py "$RUNNER_TEMP/package/bin/mx"

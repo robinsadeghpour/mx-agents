@@ -4,7 +4,34 @@
 
 ## Installation
 
-The [quick start](../README.md#install) builds mx from source with Bash, Git, Swift and SQLite. The installer writes to `~/.local/bin/mx` by default. It leaves existing files and symlinks in place. If you have another `mx`, choose a different prefix or run the binary by its full path.
+The [hosted installer](https://robinsadeghpour.github.io/mx-agents/) downloads one binary from GitHub Releases. macOS 14 or newer supports Intel and Apple silicon. The Linux binaries target x86-64 and ARM64 with glibc 2.35+, libstdc++ and libgcc. Both builds include the Swift runtime where needed. Use a Git checkout to try mx.
+
+For a manual macOS download, open [the signed disk image](https://github.com/robinsadeghpour/mx-agents/releases/latest/download/mx-macos-universal.dmg) and copy `mx` to a directory on your PATH. The image includes the Apple notarization ticket.
+
+To read the script first and choose your own installation directory, run
+
+```sh
+curl -fsSL https://robinsadeghpour.github.io/mx-agents/install.sh -o install.sh
+less install.sh
+MX_INSTALL_DIR="$HOME/tools/bin" bash install.sh
+```
+
+The script verifies the compressed file against the SHA-256 pinned in the script. This assumes you trust the script and its host. The [release](https://github.com/robinsadeghpour/mx-agents/releases/latest) also includes the installer and checksums for manual verification.
+
+By default, the script installs `~/.local/bin/mx` with a `.mx-receipt` in the same folder. Run it again to update an unchanged installation. It leaves unrelated binaries, source builds and symlinks alone. If you have an older source build, move it aside yourself or choose another folder. Check `command -v mx` to see which copy your shell uses.
+
+The installer leaves shell profiles and agent settings alone. To uninstall, [remove any hooks](#remove-hooks) first, then delete the installed binary and its receipt. [Local state](#privacy) is separate.
+
+### Build from source
+
+Use Git, Bash, Swift and SQLite. On macOS, install the Xcode command line tools. On Linux, install the Swift toolchain and SQLite headers (`libsqlite3-dev` on Ubuntu).
+
+```sh
+git clone https://github.com/robinsadeghpour/mx-agents.git
+cd mx-agents
+./build.sh
+build/mx --version
+```
 
 | From the repository root | Result |
 | --- | --- |
@@ -18,7 +45,7 @@ Choose a permanent path before installing hooks. If you move the binary, rerun t
 
 ## Hooks
 
-Hooks are optional. Each install command changes **one account across all its projects**. The installer merges mx entries into the client's JSON settings and can reformat the file.
+Hooks are optional. Each install command changes **one account across all its projects**. The installer merges mx entries into the client's JSON settings and can reformat the file. It refuses ambiguous JSON with duplicate keys.
 
 | Client | Install | Default settings file | Account directory override |
 | --- | --- | --- | --- |
@@ -125,4 +152,4 @@ Hooks discard prompts, file contents and patches. Maxwell can add a branch name.
 
 Tested with Swift 6.4 on macOS and Swift 6.2 on Ubuntu 24.04. The [ordered JSON editor](../support/OrderedJSON.swift) comes from [Maxwell](https://github.com/robinsadeghpour/maxwell).
 
-[MIT license](../LICENSE) · [Changelog](../CHANGELOG.md)
+[Design and concurrency test](engineering.md) · [Release procedure](releasing.md) · [MIT license](../LICENSE) · [Changelog](../CHANGELOG.md)

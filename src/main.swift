@@ -6,7 +6,7 @@ case "hook":
     // Never a usage error: an exit code of 2 from a hook blocks the edit it was asked about.
     exit(CoordinationHook.run(tool: arguments.dropFirst().first ?? ""))
 case "--version", "version":
-    print("mx 0.1.0")
+    print("mx 0.1.1")
 #if MAXWELL_PLUGIN
 case "plugin":
     CoordinationPlugin.run()

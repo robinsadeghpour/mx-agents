@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mx · Local coordination for coding agents</title>
+<meta name="description" content="Warn Claude Code and Codex before they edit the same file across Git worktrees. Install mx on macOS and Linux.">
+<style>
+  :root { color-scheme: dark; font: 17px/1.55 system-ui, sans-serif; color: #faf8f3; background: #101115 }
+  body { margin: auto; max-width: 900px; padding: 0 5vw 36px }
+  header, nav, .command { display: flex; align-items: center; gap: 1.4rem }
+  header { justify-content: space-between; padding: 22px 0 }
+  strong { font: bold 32px ui-monospace, monospace; letter-spacing: -.08em }
+  a { color: #c9c0ff; text-underline-offset: .25em }
+  a:hover { color: white }
+  img { display: block; width: 100%; height: auto }
+  h1 { margin: 30px 0 12px; font-size: clamp(32px, 5.3vw, 56px); letter-spacing: -.05em; line-height: 1.05 }
+  p { color: #cfccd6; max-width: 69ch; margin: 0 0 20px }
+  .command { padding: 12px 12px 12px 18px; border: 1px solid #47454e; border-radius: 12px; background: #1c1c22; justify-content: space-between }
+  code { font: .9rem/1.5 ui-monospace, monospace; color: #fff; overflow-wrap: anywhere }
+  #cmd { user-select: all }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border: 0; border-radius: 7px; color: #201813; background: #ffa37d; cursor: pointer }
+  button:hover { background: #ffb79b }
+  .details, nav { font-size: .88rem }
+  .details { margin: 12px 0 26px; color: #b7b4c1 }
+  @media(max-width: 610px) { .command { flex-direction: column; align-items: stretch; gap: .75rem; padding: 14px } nav { gap: .9rem } }
+</style>
+<header>
+  <strong>mx</strong>
+  <nav><a href="https://github.com/robinsadeghpour/mx-agents/blob/main/docs/guide.md">CLI guide</a>
+    <a href="https://github.com/robinsadeghpour/mx-agents">GitHub ↗</a></nav>
+</header>
+<main>
+  <img src="mx.svg" width="900" height="278" alt="Claude Code and Codex are about to change src/login.ts on two different branches.">
+  <h1>Who’s editing what?</h1>
+  <p>Run Claude Code and Codex in separate Git worktrees? mx warns the second agent before it edits a file the first one has claimed. Both can keep working.</p>
+  <div class="command">
+    <code id="cmd">curl -fsSL https://robinsadeghpour.github.io/mx-agents/install.sh | bash</code>
+    <button hidden type="button" aria-live="polite">Copy</button>
+  </div>
+  <p class="details">macOS 14+ and Linux (glibc 2.35+) · x86-64 and ARM64 · <a href="install.sh">Read the installer</a> · <a href="https://github.com/robinsadeghpour/mx-agents/releases/latest">Downloads</a></p>
+  <p>Install hooks separately with <code>mx install-hooks claude</code> or <code>mx install-hooks codex</code>. In Codex, review the commands in <code>/hooks</code>. Start fresh sessions and run <code>mx who</code> in your repo.</p>
+  <a href="https://github.com/robinsadeghpour/mx-agents#try-it">Try it without hooks →</a>
+</main>
+<script>
+  const button = document.querySelector("button");
+  if (navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.querySelector("#cmd").textContent);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select the command to copy";
+      }
+      setTimeout(() => { button.textContent = "Copy"; }, 2500);
+    });
+  }
+</script>
+</html>
