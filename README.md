@@ -1,111 +1,108 @@
-<p align="center">
-  <img src="docs/mx.svg" width="900" alt="mx · Local coordination for coding agents">
-</p>
+<h1 align="center">
+  <img src="docs/agents.svg" width="900" alt="mx">
+</h1>
 
-<h1 align="center">Let coding agents coordinate</h1>
+<p align="center">
+  <strong>A local coordination layer for parallel coding agents</strong>
+</p>
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#automatic-warnings">Hooks</a> ·
   <a href="#try-it">Try it</a> ·
+  <a href="#automatic-warnings">Claude Code &amp; Codex</a> ·
   <a href="docs/guide.md">CLI guide</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-I built **mx** so Claude Code and Codex can tell when they’re about to change the same file, even in separate Git worktrees.
+Two pull requests can pass CI and merge cleanly, yet leave you maintaining two versions of the same code.
 
-Say Claude Code is adding passkeys in `src/login.ts`. Codex is fixing a redirect in that file. With hooks enabled, **mx can warn Codex before it edits**. Codex can then ask whether the new passkey flow needs the same fix.
+**mx lets Claude Code and Codex compare plans across Git worktrees.** Its [optional hooks](#automatic-warnings) tell an agent when it’s about to edit a file another session has claimed. The agents can split the work or keep going independently.
 
-mx is a free, open-source CLI for **macOS and Linux**. It runs locally and needs no server or model calls.
+mx runs locally with SQLite. It never locks your files or calls a model.
 
 ## Install
-
-For macOS 14+ or Linux with glibc 2.35+, on Intel/AMD x86-64 or ARM64, run
 
 ```sh
 curl -fsSL https://robinsadeghpour.github.io/mx-agents/install.sh | bash
 ```
 
-The [installer](docs/install.sh) checks the download’s SHA-256 and puts `mx` in `~/.local/bin`. Follow its PATH hint if needed, then run `mx --version`. Run the same command to update. No Swift compiler or sudo required.
+macOS 14+ or Linux with glibc 2.35+, on x86-64 or ARM64. The [installer](docs/install.sh) verifies the download and puts `mx` in `~/.local/bin`. Follow any PATH instructions, then run `mx --version`. Rerun the installer to update.
 
 [Download a binary](https://github.com/robinsadeghpour/mx-agents/releases/latest) · [Build from source](docs/guide.md#build-from-source) · [Already have an mx?](docs/guide.md#installation)
 
+## Try it
+
+Suppose one agent is adding retries to uploads and another is adding retries to downloads. Both need to edit `src/client.ts`. Could they share one retry helper?
+
+Run both sides in **one terminal** inside a Git checkout. The demo needs no hooks and leaves your files untouched.
+
+```sh
+mx claim --id upload --summary "Retry failed uploads" src/client.ts
+mx claim --id download --summary "Retry failed downloads" src/client.ts
+```
+
+The second claim shows what the first agent plans to do.
+
+```text
+Claimed src/client.ts. Also being changed by:
+upload agent, working, just now: "Retry failed uploads" [src/client.ts]
+Nothing is locked. Settle it with: mx ask <id> <message>
+```
+
+They can use `mx ask` and `mx inbox` to decide who writes the helper and who tests it.
+
+```sh
+mx ask --id download upload "Can we share a retry helper?"
+mx inbox --id upload
+mx ask --id upload download "Yes. I’ll write it. Can you test both cases?"
+mx inbox --id download
+```
+
+Release the claims when you’re done.
+
+```sh
+mx done --id upload
+mx done --id download
+```
+
 ## Automatic warnings
 
-**Installing the CLI alone leaves hooks off.** Run the command for each client you want to participate. Each one updates that account’s settings across all projects.
+Installing mx leaves hooks off. Run the command for each client you use. Each command updates that account’s settings **across all projects**.
 
 ```sh
 mx install-hooks claude
 mx install-hooks codex
 ```
 
-In Codex, review and trust the new commands in [`/hooks`](https://developers.openai.com/codex/hooks/#review-and-trust-hooks). Start fresh sessions in the same repository. Run `mx who` there to see which sessions have joined.
+In Codex, review and trust the new commands in [`/hooks`](https://developers.openai.com/codex/hooks/#review-and-trust-hooks). Start fresh sessions in the same repository and run `mx who` to check that they’ve joined.
 
-The hooks track Claude Code’s edit tools and Codex’s `apply_patch`. For shell writes or other agents, use `mx claim`. Claims expire after two quiet hours.
+- **Before an edit**, mx records the path. If another session has claimed it, the editing agent gets the path and the other session’s ID. Otherwise the hook stays quiet.
+- **To compare plans**, the agent can run `mx context --relevant` to read other agents’ summaries and `mx ask` to leave a message. Neither agent has to wait.
+- **When the session ends**, mx releases its claims. Each claim also expires two hours after its last update.
 
-A warning gives the editing agent the path and the other session’s ID. The agent can run `mx context --relevant` to see any shared plans. **Neither agent has to wait for the other.**
+Hooks track Claude Code’s edit tools and Codex’s `apply_patch`. They skip shell writes. **Any agent with a shell** can use `mx claim` to cover those edits and share a summary.
 
-[Multiple accounts and hook removal](docs/guide.md#hooks) · [What the hooks see](docs/guide.md#privacy)
+[Copy instructions for AGENTS.md or CLAUDE.md](docs/guide.md#agent-instructions) · [Hook setup and removal](docs/guide.md#hooks) · [All commands](docs/guide.md#commands)
 
-## Try it
+## When does mx warn?
 
-Simulate two agents in one terminal inside a Git checkout. You don’t need hooks, and the commands leave your files untouched.
+mx checks for overlapping **file and folder claims**. Independent edits in the same file can trigger a warning. Duplicate logic in unrelated files goes undetected.
 
-The first agent shares its plan. The second claims the same file.
+In a [test with eight simulated sessions](tests/test-concurrency.py) across two Git worktrees, mx 0.1.1 on macOS recorded every claim.
 
-```sh
-mx claim --id passkeys --summary "Add passkey login" src/login.ts
-mx claim --id redirect --summary "Fix the redirect after login" src/login.ts
-```
-
-The second agent sees the first agent’s plan in the command output.
-
-```text
-Claimed src/login.ts. Also being changed by:
-passkeys agent, working, just now: "Add passkey login" [src/login.ts]
-Nothing is locked. Settle it with: mx ask <id> <message>
-```
-
-Now the second agent can ask a question. The first gets the message when it checks its inbox.
-
-```sh
-mx ask --id redirect passkeys "Does the passkey flow use the same redirect?"
-mx inbox --id passkeys
-```
-
-Release both claims when you’re done.
-
-```sh
-mx done --id passkeys
-mx done --id redirect
-```
-
-### When does mx warn?
-
-I [tested mx 0.1.1](tests/test-concurrency.py) on macOS with eight simulated sessions starting edits at once across two Git worktrees.
-
-| What the sessions planned to edit | Claims recorded | Warnings |
+| Files targeted | Claims recorded | Sessions warned |
 | --- | ---: | ---: |
 | Eight different files | 8 | 0 |
 | One shared file | 8 | 7 |
 
-Why seven? The first session had the file to itself when it checked. If two sessions claim the file before either checks, all eight can get a warning. [Run the test yourself](docs/engineering.md#reproduce-the-race).
+The first session saw no other claims. If two claims arrive before either session checks, all eight can get a warning. We can count warnings. We haven’t measured how often they prevent duplicate work.
 
-## Commands agents can use
+[Reproduce the test](docs/engineering.md#reproduce-the-race) · [How hooks work and what they can miss](docs/engineering.md)
 
-mx can use the session ID from Claude Code or Codex. In a plain shell, set `MX_AGENT_ID` or use `--id` for commands that need to know who you are.
+## What stays local?
 
-| What the agent needs to know | Run |
-| --- | --- |
-| Who’s working here? | `mx who` |
-| Which files have multiple claims? | `mx conflicts` |
-| Is anyone touching this file? | `mx who --file src/login.ts` |
-| What overlaps with my work? | `mx context --relevant` |
-| Did anyone leave me a note? | `mx inbox` |
-| What did we decide? | `mx decisions --since 2h` |
+Linked worktrees share `~/.local/state/mx/coordination.sqlite`. Separate clones, machines and OS accounts don’t share claims. There’s no server to run.
 
-Linked Git worktrees share a local SQLite database. Separate clones have separate boards. Warnings include paths and session IDs, which can reach the editing agent’s model provider.
+Hooks discard prompts, file contents and patches. Warnings and command output can reach the agent’s model provider. Keep secrets out of plans and messages.
 
-**Any agent with a shell** can use mx. [Copy the instructions for your agent](docs/guide.md#agent-instructions). On macOS, [Maxwell’s optional panel](https://www.runmaxwell.com/docs/coordination) shows the same board.
-
-[Full command reference](docs/guide.md#commands) · [Privacy and expiry](docs/guide.md#privacy) · [How it works and what can fail](docs/engineering.md) · [Releases](https://github.com/robinsadeghpour/mx-agents/releases)
+[Privacy and retention](docs/guide.md#privacy) · [Run the tests](docs/guide.md#development) · [Maxwell on macOS](docs/guide.md#maxwell-on-macos) · [Releases](https://github.com/robinsadeghpour/mx-agents/releases)

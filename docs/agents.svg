@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 900 184" width="900" height="184" role="img" aria-labelledby="title description">
+  <title id="title">mx</title>
+  <desc id="description">Eight pixel-art agents exchange signals through mx.</desc>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse" x="1" y="3">
+      <circle cx="1" cy="1" r="1" fill="#aaaaba" opacity=".18"/>
+    </pattern>
+    <linearGradient id="background">
+      <stop stop-color="#2c1f1f"/>
+      <stop offset=".4" stop-color="#101115"/>
+      <stop offset=".6" stop-color="#101115"/>
+      <stop offset="1" stop-color="#22203b"/>
+    </linearGradient>
+
+    <!-- Two kinds of agent, using the same two colors as the mx wordmark. -->
+    <g id="antenna" fill="currentColor">
+      <path d="M2 5h1V3h2V2h5v1h2v2h1v5H2zM0 6h1v3H0zM14 6h1v3h-1zM4 10h2v2H4zM9 10h2v2H9zM7 0h1v2H7zM6 0h3v1H6z"/>
+      <path class="eyes" d="M5 5h2v3H5zM10 5h2v3h-2z" fill="#18151a"/>
+    </g>
+    <g id="visor" fill="currentColor">
+      <path d="M1 3h2V1h9v2h2v7h-3v2H9v-2H6v2H4v-2H1z"/>
+      <path d="M2 4h10v5H2z" fill="#17161e"/>
+      <path class="eyes" d="M5 5h2v3H5zM9 5h2v3H9z"/>
+    </g>
+
+    <g id="routes" fill="none">
+      <path d="M89 92H172Q188 92 197 82L213 66Q222 56 239 56H270Q287 56 299 69L309 79H325"/>
+      <path d="M194 36H282Q302 36 314 49L325 59"/>
+      <path d="M216 109H265Q284 109 293 103L300 98Q306 94 317 94H325"/>
+      <path d="M132 145H264Q284 145 298 130L311 117Q317 111 325 111"/>
+    </g>
+    <g id="terminals" fill="currentColor">
+      <circle cx="325" cy="59" r="3"/>
+      <circle cx="325" cy="79" r="3"/>
+      <circle cx="325" cy="94" r="3"/>
+      <circle cx="325" cy="111" r="3"/>
+    </g>
+  </defs>
+  <style>
+    .peach {color:#ffa37d}
+    .lilac {color:#b3a5ff}
+    @media (prefers-reduced-motion:no-preference) {
+      .signal {animation:send 3s linear infinite}
+      @keyframes send {to {stroke-dashoffset:-169}}
+      .eyes {transform-origin:center;transform-box:fill-box;animation:blink 5s infinite}
+      @keyframes blink {0%,19%,23%,100% {transform:scaleY(1)} 21% {transform:scaleY(.08)}}
+    }
+  </style>
+
+  <rect width="900" height="184" rx="14" fill="url(#background)"/>
+  <rect width="900" height="184" rx="14" fill="url(#grid)"/>
+
+  <g class="peach">
+    <use xlink:href="#routes" stroke="currentColor" stroke-width="2" opacity=".45"/>
+    <use xlink:href="#routes" stroke="currentColor" class="signal" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 110" stroke-dashoffset="-49"/>
+    <use xlink:href="#terminals"/>
+  </g>
+  <use xlink:href="#antenna" class="peach" transform="translate(24 68) scale(4)"/>
+  <use xlink:href="#visor" class="lilac" transform="translate(143 17) scale(3)"/>
+  <use xlink:href="#visor" class="peach" transform="translate(81 125) scale(3)"/>
+  <use xlink:href="#antenna" class="peach" transform="translate(162 94) scale(3)"/>
+
+  <g class="lilac" transform="translate(900 0) scale(-1 1)">
+    <use xlink:href="#routes" stroke="currentColor" stroke-width="2" opacity=".45"/>
+    <use xlink:href="#routes" stroke="currentColor" class="signal" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 110" stroke-dashoffset="-49"/>
+    <use xlink:href="#terminals"/>
+  </g>
+  <use xlink:href="#visor" class="lilac" transform="translate(876 68) scale(-4 4)"/>
+  <use xlink:href="#antenna" class="lilac" transform="translate(757 17) scale(-3 3)"/>
+  <use xlink:href="#antenna" class="peach" transform="translate(819 125) scale(-3 3)"/>
+  <use xlink:href="#visor" class="lilac" transform="translate(738 94) scale(-3 3)"/>
+
+  <g transform="translate(350 52) skewX(-9)">
+    <path fill="#f7f6f2" d="M0 79V2h26v10Q35 0 51 0q17 0 23 14Q86 0 103 0q26 0 26 29v50h-28V35q0-12-10-12-12 0-12 16v40H51V35q0-12-10-12-13 0-13 16v40Z"/>
+    <path fill="#b3a5ff" d="M130 79 183 2h32l-53 77Z"/>
+    <path fill="#ffa37d" d="M132 2h32l52 77h-32Z"/>
+    <path fill="#fff1d9" d="M173.5 16 189 39.5 173 63 157 39.5Z"/>
+  </g>
+</svg>

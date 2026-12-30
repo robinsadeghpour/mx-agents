@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- [Try coordination in one terminal](README.md#try-it) and [give agents instructions](docs/guide.md#agent-instructions) for sharing plans before they edit.
+
 ## 0.1.1 · 2026-12-30
 
 - Install signed, notarized macOS binaries or Linux x86-64 and ARM64 binaries with a single command. The installer checks the download and leaves other copies of mx alone.
