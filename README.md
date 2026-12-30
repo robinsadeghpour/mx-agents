@@ -9,16 +9,17 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#try-it">Try it</a> ·
-  <a href="#automatic-warnings">Claude Code &amp; Codex</a> ·
+  <a href="#agent-setup">Agent setup</a> ·
+  <a href="#automatic-warnings">Optional hooks</a> ·
   <a href="docs/guide.md">CLI guide</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
 Two pull requests can pass CI and merge cleanly, yet leave you maintaining two versions of the same code.
 
-**mx lets Claude Code and Codex compare plans across Git worktrees.** Its [optional hooks](#automatic-warnings) tell an agent when it’s about to edit a file another session has claimed. The agents can split the work or keep going independently.
+**Any coding agent with shell access can use mx.** Before editing, agents can share which files they plan to change across Git worktrees. If they claim the same file, they can compare plans and split the work.
 
-mx runs locally with SQLite. It never locks your files or calls a model.
+mx is a local CLI backed by SQLite. It never locks your files or calls a model.
 
 ## Install
 
@@ -65,9 +66,21 @@ mx done --id upload
 mx done --id download
 ```
 
+## Agent setup
+
+Give each session a unique ID. If mx can’t detect one, set `MX_AGENT_ID` in the agent’s environment or pass `--id` on each command, as in the demo.
+
+Add these steps to your agent’s instructions. They work without hooks.
+
+1. Before editing, run `mx context` and `mx claim --summary "short plan" -- <paths>`.
+2. If a claim overlaps, compare plans. Use `mx ask` and `mx inbox` to coordinate as needed.
+3. Run `mx done` when finished. Claims also expire two hours after their last update.
+
+[All commands](docs/guide.md#commands) · [Session IDs and example instructions](docs/guide.md#agent-instructions)
+
 ## Automatic warnings
 
-Installing mx leaves hooks off. Run the command for each client you use. Each command updates that account’s settings **across all projects**.
+**Claude Code and Codex** also have optional hooks. Run the command for each client you use. Each command updates that account’s settings **across all projects**.
 
 ```sh
 mx install-hooks claude
@@ -76,13 +89,11 @@ mx install-hooks codex
 
 In Codex, review and trust the new commands in [`/hooks`](https://developers.openai.com/codex/hooks/#review-and-trust-hooks). Start fresh sessions in the same repository and run `mx who` to check that they’ve joined.
 
-- **Before an edit**, mx records the path. If another session has claimed it, the editing agent gets the path and the other session’s ID. Otherwise the hook stays quiet.
-- **To compare plans**, the agent can run `mx context --relevant` to read other agents’ summaries and `mx ask` to leave a message. Neither agent has to wait.
-- **When the session ends**, mx releases its claims. Each claim also expires two hours after its last update.
+Before a supported edit, the hook claims the path. On overlap, it gives the editing agent the path and the other session’s ID. The agent can run `mx context --relevant` to read any shared plans. Neither agent has to wait.
 
-Hooks track Claude Code’s edit tools and Codex’s `apply_patch`. They skip shell writes. **Any agent with a shell** can use `mx claim` to cover those edits and share a summary.
+Hooks cover Claude Code’s edit tools and Codex’s `apply_patch`. Use `mx claim` for shell writes and to share a summary.
 
-[Copy instructions for AGENTS.md or CLAUDE.md](docs/guide.md#agent-instructions) · [Hook setup and removal](docs/guide.md#hooks) · [All commands](docs/guide.md#commands)
+[Multiple accounts and hook removal](docs/guide.md#hooks) · [What triggers a warning](docs/guide.md#what-triggers-a-warning)
 
 ## When does mx warn?
 

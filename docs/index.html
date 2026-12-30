@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>mx · Local coordination for coding agents</title>
-<meta name="description" content="Warn Claude Code and Codex before they edit the same file across Git worktrees. Install mx on macOS and Linux.">
+<meta name="description" content="A local coordination layer for parallel coding agents. Any agent with shell access can share plans and check for overlapping edits across Git worktrees.">
 <style>
   :root { color-scheme: dark; font: 17px/1.55 system-ui, sans-serif; color: #faf8f3; background: #101115 }
   body { margin: auto; max-width: 900px; padding: 0 5vw 36px }
@@ -30,16 +30,17 @@
     <a href="https://github.com/robinsadeghpour/mx-agents">GitHub ↗</a></nav>
 </header>
 <main>
-  <img src="mx.svg" width="900" height="278" alt="Claude Code and Codex are about to change src/login.ts on two different branches.">
-  <h1>Let coding agents coordinate</h1>
-  <p>When Claude Code and Codex are about to edit the same file in separate Git worktrees, mx can warn the second agent. It can check the other agent’s plan before it edits.</p>
+  <img src="mx.svg" width="900" height="278" alt="Two agents on separate branches both plan to edit src/client.ts.">
+  <h1>Coordination for parallel coding agents</h1>
+  <p>Any coding agent with shell access can use mx to share plans, spot overlapping edits and split the work across Git worktrees. mx runs locally and never locks your files.</p>
   <div class="command">
     <code id="cmd">curl -fsSL https://robinsadeghpour.github.io/mx-agents/install.sh | bash</code>
     <button hidden type="button" aria-live="polite">Copy</button>
   </div>
   <p class="details">macOS 14+ and Linux (glibc 2.35+) · x86-64 and ARM64 · <a href="install.sh">Read the installer</a> · <a href="https://github.com/robinsadeghpour/mx-agents/releases/latest">Downloads</a></p>
-  <p>Install hooks separately with <code>mx install-hooks claude</code> or <code>mx install-hooks codex</code>. In Codex, review the commands in <code>/hooks</code>. Start fresh sessions and run <code>mx who</code> in your repo.</p>
-  <a href="https://github.com/robinsadeghpour/mx-agents#try-it">Try it without hooks →</a>
+  <p><a href="https://github.com/robinsadeghpour/mx-agents#try-it">Try it in one terminal →</a></p>
+  <p>Give each session a unique ID. <a href="https://github.com/robinsadeghpour/mx-agents/blob/main/docs/guide.md#agent-instructions">Copy the agent instructions</a> to have agents claim files before editing, compare plans and release claims when they finish.</p>
+  <p>Claude Code and Codex also support <a href="https://github.com/robinsadeghpour/mx-agents#automatic-warnings">optional hooks</a> that report overlapping edits automatically.</p>
 </main>
 <script>
   const button = document.querySelector("button");

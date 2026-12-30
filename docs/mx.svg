@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      viewBox="0 0 900 278" width="900" height="278" role="img" aria-labelledby="title description">
   <title id="title">mx</title>
-  <desc id="description">Claude Code on the passkeys branch and Codex on the redirect branch both edit src/login.ts. The two paths meet at a warning.</desc>
+  <desc id="description">Two agents on the upload and download branches both plan to edit src/client.ts.</desc>
   <defs>
     <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse" x="9" y="9">
       <circle cx="1" cy="1" r="1.1" fill="#aaaaba" opacity=".17"/>
@@ -20,17 +20,11 @@
       <path d="M3 4v13M3 16c0-7 11-2 11-12"/>
       <circle cx="3" cy="2" r="2.4"/><circle cx="3" cy="19" r="2.4"/><circle cx="14" cy="2" r="2.4"/>
     </g>
-    <g id="route" fill="none" stroke="currentColor">
-      <use xlink:href="#wire" stroke-width="2.5" opacity=".5"/>
-      <use xlink:href="#wire" class="signal" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 100"/>
-      <circle cx="206" cy="105" r="5" fill="#14141a" stroke-width="2.5"/>
-      <circle cx="336" cy="204" r="4" fill="currentColor" stroke="none"/>
-    </g>
   </defs>
   <style>
-    text { text-anchor:middle; font:600 26px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; fill:#f9f8f6 }
-    .ref { font:21px ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; fill:currentColor }
-    .file { font:600 23px ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; fill:#faf8f3 }
+    text { text-anchor:middle; font-weight:600; font-size:26px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; fill:#f9f8f6 }
+    .ref { font-weight:400; font-size:21px; font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; fill:currentColor }
+    .file { font-weight:600; font-size:23px; font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; fill:#faf8f3 }
     .peach { color:#ffa37d }
     .lilac { color:#b3a5ff }
     .signal { stroke-dashoffset:-50 }
@@ -68,10 +62,15 @@
       <path d="M2 5h1V3h2V2h5v1h2v2h1v5H2zM0 6h1v3H0zM14 6h1v3h-1zM4 10h2v2H4zM9 10h2v2H9zM7 0h1v2H7zM6 0h3v1H6z"/>
       <path class="eyes" d="M5 5h2v3H5zM10 5h2v3h-2z" fill="#1e1717"/>
     </g>
-    <text x="137" y="176">Claude Code</text>
-    <use xlink:href="#branch" x="72" y="196"/>
-    <text class="ref" x="151" y="214">passkeys</text>
-    <use xlink:href="#route"/>
+    <text x="137" y="176">Agent A</text>
+    <use xlink:href="#branch" x="83" y="196"/>
+    <text class="ref" x="151" y="214">upload</text>
+    <g fill="none" stroke="currentColor">
+      <use xlink:href="#wire" stroke-width="2.5" opacity=".5"/>
+      <use xlink:href="#wire" class="signal" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 100"/>
+      <circle cx="206" cy="105" r="5" fill="#14141a" stroke-width="2.5"/>
+      <circle cx="336" cy="204" r="4" fill="currentColor" stroke="none"/>
+    </g>
   </g>
   <g class="lilac">
     <g transform="translate(718 66) scale(6)" fill="currentColor">
@@ -79,10 +78,15 @@
       <path d="M2 4h10v5H2z" fill="#1a1928"/>
       <path class="eyes" d="M3 5h2v3H3zM8 5h2v3H8z"/>
     </g>
-    <text x="763" y="176">Codex</text>
+    <text x="763" y="176">Agent B</text>
     <use xlink:href="#branch" x="698" y="196"/>
-    <text class="ref" x="777" y="214">redirect</text>
-    <use xlink:href="#route" transform="translate(900 0) scale(-1 1)"/>
+    <text class="ref" x="777" y="214">download</text>
+    <g transform="translate(900 0) scale(-1 1)" fill="none" stroke="currentColor">
+      <use xlink:href="#wire" stroke-width="2.5" opacity=".5"/>
+      <use xlink:href="#wire" class="signal" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 100"/>
+      <circle cx="206" cy="105" r="5" fill="#14141a" stroke-width="2.5"/>
+      <circle cx="336" cy="204" r="4" fill="currentColor" stroke="none"/>
+    </g>
   </g>
 
   <!-- The crossing strokes of the x use the two worktree colors. -->
@@ -96,5 +100,5 @@
   <circle class="ring" cx="358" cy="204" r="11" fill="none" stroke="#ffd088" stroke-width="2" opacity="0"/>
   <path d="m358 192 13 23h-26z" fill="#ffd088" stroke="#ffd088" stroke-width="3" stroke-linejoin="round"/>
   <path d="M358 199v6m0 4v1" fill="none" stroke="#261e19" stroke-linecap="round" stroke-width="3"/>
-  <text class="file" x="471" y="212">src/login.ts</text>
+  <text class="file" x="471" y="212">src/client.ts</text>
 </svg>

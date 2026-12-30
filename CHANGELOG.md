@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- [Try coordination in one terminal](README.md#try-it) and [give agents instructions](docs/guide.md#agent-instructions) for sharing plans before they edit.
+- [Try coordination in one terminal](README.md#try-it) or [set up any shell-capable agent](docs/guide.md#agent-instructions) across linked worktrees.
 
 ## 0.1.1 · 2026-12-30
 
